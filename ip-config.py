@@ -7,7 +7,6 @@ import sys
 
 
 def run_command(command):
-    # Stop on command failure; never execute user input through a shell.
     subprocess.run(command, check=True)
 
 
@@ -19,7 +18,6 @@ def read_value(prompt):
 
 
 def ask_valid(prompt, validator):
-    # Retry only the invalid field, preserving earlier valid answers.
     while True:
         try:
             return validator(read_value(prompt))
@@ -40,7 +38,6 @@ def valid_ipv4(value):
 
 def valid_mask(value):
     try:
-        # Accept a dotted decimal netmask or a prefix from 0 to 30.
         if '.' in value:
             ipaddress.IPv4Address(value)
             if value != '0.0.0.0' and not value.startswith('255.'):
@@ -59,7 +56,6 @@ def usable_host(address, network):
 
 
 def get_adapters():
-    # Serialize real adapter names instead of parsing a localized text table.
     script = (
         "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; "
         "$ErrorActionPreference = 'Stop'; "
@@ -91,7 +87,6 @@ def select_adapter():
 
 
 def confirm():
-    # Invalid answers must not silently count as acceptance or rejection.
     while True:
         answer = read_value('Apply changes? Enter YES or NO: ').upper()
         if answer == 'YES':
@@ -137,7 +132,7 @@ def set_static_ip():
     if not confirm():
         return
 
-    # Changes are sequential and are not automatically rolled back on failure.
+
     run_command([
         'netsh', 'interface', 'ipv4', 'set', 'address', f'name={adapter}',
         'source=static', f'address={ip}', f'mask={mask}',
